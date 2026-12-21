@@ -557,6 +557,25 @@ export interface McpTokenStatus {
   connected: boolean;
 }
 
+/**
+ * 읽기 전용 요약 (설계서 §7.3). 같은 Cloudflare 계정의 다른 Worker가 Service Binding으로 `ReadApi.summary()`를 부른다.
+ * 오너 한 사람의 수와 분류 경로만 담는다. 카드·개념 본문, 대화, 계정 정보는 넣지 않는다. "오늘"과 "최근 7일"은 04:00 KST 경계다
+ */
+export interface ReadSummary {
+  /** 오늘 복습 남은 장수 (오늘 화면의 숫자와 같다) */
+  due_today: number;
+  /** 오늘 푼 수 */
+  reviewed_today: number;
+  /** 오늘을 넣은 최근 7일 동안 푼 수 */
+  reviewed_7d: number;
+  /** 연속 일수 (내 성장 화면과 같다) */
+  streak: number;
+  /** 개념이 많은 분류 상위 10개. 내 지식이 된 개념만 센다 */
+  categories: { path: string; concepts: number }[];
+  /** 오늘을 넣은 최근 7일 동안 새로 내 지식이 된 개념 수. 자료 개념은 처음 풀었을 때 센다 */
+  new_concepts_7d: number;
+}
+
 export interface ApiError {
   error: { code: string; message: string };
 }

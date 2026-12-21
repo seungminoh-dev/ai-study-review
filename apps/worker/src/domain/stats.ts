@@ -22,7 +22,11 @@ interface DayRow {
   explains: number;
 }
 
-export async function loadStats(env: Env, userId: string, now: number): Promise<StatsResponse> {
+/**
+ * save: false면 자동 프리즈·새 배지·업적을 계산만 하고 저장하지 않는다 (읽기 전용 요약, read-api.ts).
+ * 다음에 /api/stats를 부를 때 같은 계산으로 저장된다
+ */
+export async function loadStats(env: Env, userId: string, now: number, { save = true }: { save?: boolean } = {}): Promise<StatsResponse> {
   const today = studyDayIndex(now);
   const since = (today - LOOKBACK_DAYS) * DAY_MS - STUDY_DAY_SHIFT;
   const [reviews, sessions, perfects, freezes, user, progress, owned, ...badgeRows] = await env.DB.batch([
@@ -110,7 +114,7 @@ export async function loadStats(env: Env, userId: string, now: number): Promise<
   const questDays = [...reviewed.keys()].filter((day) => QUESTS.every((quest) => questOf(day, quest.id).done)).length;
   const settled = settleAchievements(env, userId, now, [progress!, owned!], { questDays, bestStreak: Math.max(best, streak) });
   writes.push(...settled.writes);
-  if (writes.length > 0) await env.DB.batch(writes);
+  if (save && writes.length > 0) await env.DB.batch(writes);
 
   const dayOf = (day: number) => ({
     day: studyDayKey(day),

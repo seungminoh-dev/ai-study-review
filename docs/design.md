@@ -920,6 +920,15 @@ export const SaveLearningInput = z.object({
 
 오너 관리 API는 모두 `/api/admin/*` 아래에 둔다. `app.ts`가 이 접두사 전체에 오너 검사와 `Cache-Control: no-store`를 한 번에 건다.
 
+### 7.3 읽기 전용 요약 (Service Binding, v1.1.0)
+
+같은 Cloudflare 계정의 다른 Worker(오너의 개인 서비스)가 오너의 학습 상태를 읽는 입구다. 모아이는 부르는 쪽을 모르고, 그쪽 전용 로직도 없다.
+
+- `src/index.ts`가 `ReadApi`(`WorkerEntrypoint`, `src/read-api.ts`)를 내보낸다. HTTP 경로는 없고, 부르는 Worker의 `services` 바인딩에 `{ "service": "moai", "entrypoint": "ReadApi" }`를 넣어야만 부를 수 있다.
+- `summary()`는 인자가 없다. `users.role = 'owner'`인 한 사람(여럿이면 먼저 만든 계정)의 요약만 돌려주고, 오너가 없으면 `null`이다.
+- 돌려주는 것(`packages/shared`의 `ReadSummary`): 오늘 남은 장수, 오늘 푼 수, 최근 7일 푼 수, 연속 일수, 분류별 개념 수 상위 10개, 최근 7일 새로 내 지식이 된 개념 수. 수와 분류 경로뿐이고 카드·개념 본문, 대화, 이메일 같은 계정 정보는 없다.
+- 읽기만 한다. 연속 일수를 셀 때 생기는 자동 프리즈·새 배지·업적은 저장하지 않는다 (`loadStats`의 `save: false`). 오너가 앱을 열면 같은 계산으로 저장된다.
+
 ---
 
 ## 8. 인증과 초대
