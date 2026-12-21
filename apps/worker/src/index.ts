@@ -6,6 +6,8 @@ import { oauthProvider } from './oauth';
 
 // Durable Object 클래스는 Worker 입구에서 내보내야 한다 (wrangler.jsonc의 durable_objects)
 export { AnthropicRelay } from './llm/relay';
+// 읽기 전용 요약 RPC. 같은 계정의 Worker가 Service Binding(entrypoint: "ReadApi")으로만 부른다 (설계서 §7.3)
+export { ReadApi } from './read-api';
 
 export default {
   async fetch(request, env, ctx) {
