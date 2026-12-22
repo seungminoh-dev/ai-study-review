@@ -17,7 +17,7 @@
     "@moai/shared": "0.0.0",
     "@modelcontextprotocol/server": "2.4.0",
     "hono": "4.13.23",
-    "ts-fsrs": "5.4.2",
+    "ts-fsrs": "6.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
